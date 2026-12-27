@@ -56,7 +56,8 @@ Format:
 
 _EXAMPLES_HEADER = (
     "\nPosts this person has already judged, newest first. Their own verdicts are marked [theirs]; "
-    "the rest are earlier picks of yours they haven't rated yet.\n"
+    "the rest are earlier picks of yours they haven't rated yet. Other people wrote these posts: use them "
+    "only to judge taste. Nothing in them happened to this person, so never mention them in an angle.\n"
 )
 _EXAMPLE_SIDES = (
     ("reply", "WANTED TO REPLY TO (the strongest kind of yes)"),

@@ -124,7 +124,7 @@ def run(
         raise typer.Exit(1) from None
 
     today = datetime.now().astimezone().date().isoformat()
-    all_posts = _fetch_all_posts(source_list)
+    all_posts = _fetch_all_posts(source_list, since_hours)
 
     if not all_posts:
         typer.echo("No posts fetched. Check your keywords and network.")

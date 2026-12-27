@@ -18,8 +18,10 @@ Part of the [local-first AI tools series](https://jamalhansen.com/series/local-f
 
 ## Daily picks and verdicts (2026-10-07)
 
-`social-reader run` runs daily at 07:30 (`com.localfirst.social-reader`, personal-infra)
-and marks the day's top 3 candidates as **picks** (`--top`). Rate them blind with the
+`social-reader run --sources bluesky` runs Mondays at 07:23 (`com.localfirst.social-reader`, personal-infra)
+and marks the top 3 candidates as **picks** (`--top`). It was daily until 2026-10-14, then paused until 2026-12-27.
+`bluesky_sort = "top"` searches the whole `since_hours` window for the most engaged posts, and `skip_replies` leaves
+out posts that answer someone else. Rate them blind with the
 `/rate-replies` skill, or by hand:
 
 ```bash

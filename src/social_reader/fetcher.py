@@ -49,6 +49,9 @@ def fetch_bluesky_posts(
     app_password: str = "",
     limit_per_keyword: int = 25,
     include_link_posts: bool = False,
+    sort: str | None = None,
+    since: str | None = None,
+    skip_replies: bool = False,
 ) -> list[SocialPost]:
     """Search Bluesky for text-heavy posts matching the given keywords.
 
@@ -61,6 +64,9 @@ def fetch_bluesky_posts(
         app_password: Optional App Password for authenticated search.
         limit_per_keyword: Max posts to fetch per keyword.
         include_link_posts: Include posts that embed external link cards.
+        sort: "top" for the most engaged posts, "latest" for the newest.
+        since: ISO 8601 time to search from.
+        skip_replies: Leave out posts that are themselves replies in someone's thread.
 
     Returns:
         Deduplicated list of SocialPost objects.
@@ -73,8 +79,15 @@ def fetch_bluesky_posts(
         token = bluesky.get_auth_token(handle, app_password, tool=_TOOL)
 
     raw_posts = []
+    seen: set[str] = set()  # one post can match several keywords; the first one keeps it
     for keyword in keywords:
-        for post in bluesky.fetch_posts([keyword], token=token, limit=limit_per_keyword, tool=_TOOL):
+        for post in bluesky.fetch_posts(
+            [keyword], token=token, limit=limit_per_keyword, tool=_TOOL, sort=sort, since=since
+        ):
+            uri = post.get("uri")
+            if uri and uri in seen:
+                continue
+            seen.add(uri or "")
             # Attach keyword metadata
             post["_keyword"] = keyword
             raw_posts.append(post)
@@ -88,6 +101,8 @@ def fetch_bluesky_posts(
 
         author = post.get("author") or {}
         record = post.get("record") or {}
+        if skip_replies and record.get("reply"):
+            continue
 
         # Extract hashtag facets from richtext
         facet_tags: list[str] = []

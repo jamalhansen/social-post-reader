@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import typer
 
-from social_reader import cli, core
+from social_reader import cli, core, fetcher
 from social_reader.core import ProviderSetupError, SocialReaderError
 from social_reader.fetcher import SocialPost
 
@@ -111,3 +111,28 @@ def test_clear_command(mock_clear, mock_init):
     assert result.exit_code == 0
     assert "Done. Cleared 10 candidates." in result.output
     mock_clear.assert_called_once_with(core.config.STORE_PATH, None)
+
+
+@patch("social_reader.fetcher.bluesky.fetch_posts")
+def test_bluesky_posts_are_unique_and_replies_can_be_left_out(mock_fetch):
+    def post(n, **record):
+        return {
+            "uri": f"at://did/app.bsky.feed.post/{n}",
+            "author": {"handle": "a.example"},
+            "record": {"text": f"post {n}", **record},
+        }
+
+    mock_fetch.side_effect = lambda *a, **k: [post(1), post(2, reply={"parent": {}})]
+    both = fetcher.fetch_bluesky_posts(["ai", "work"], sort="top", since="2026-12-20T00:00:00Z")
+    assert [p.text for p in both] == ["post 1", "post 2"]
+    assert mock_fetch.call_args.kwargs["sort"] == "top"
+    assert mock_fetch.call_args.kwargs["since"] == "2026-12-20T00:00:00Z"
+    assert [p.text for p in fetcher.fetch_bluesky_posts(["ai"], skip_replies=True)] == ["post 1"]
+
+
+@patch("social_reader.core.fetch_bluesky_posts", return_value=[])
+def test_since_hours_reaches_the_search(mock_bsky):
+    core._fetch_all_posts(["bluesky"], 96)
+    assert mock_bsky.call_args.kwargs["since"].endswith("Z")
+    core._fetch_all_posts(["bluesky"])
+    assert mock_bsky.call_args.kwargs["since"] is None

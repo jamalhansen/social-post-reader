@@ -43,6 +43,8 @@ KEYWORDS: list[str] = _social_cfg.get(
 )
 MASTODON_INSTANCES: list[str] = _social_cfg.get("mastodon_instances", ["mastodon.social", "fosstodon.org"])
 INCLUDE_LINK_POSTS: bool = _social_cfg.get("include_link_posts", False)
+BLUESKY_SORT: str = _social_cfg.get("bluesky_sort", "latest")  # "top" = most engaged within since_hours
+SKIP_REPLIES: bool = _social_cfg.get("skip_replies", False)  # leave out Bluesky posts that answer someone else
 
 # ── Profile for angle generation ─────────────────────────────────────────────
 _profile_cfg = _cfg.get("profile", {})

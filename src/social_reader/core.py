@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import typer
 
 from . import config
@@ -24,8 +26,9 @@ def _parse_sources(sources_str: str) -> list[str]:
     return parts
 
 
-def _fetch_all_posts(sources: list[str]) -> list[SocialPost]:
+def _fetch_all_posts(sources: list[str], since_hours: int = 0) -> list[SocialPost]:
     posts: list[SocialPost] = []
+    since = (datetime.now(UTC) - timedelta(hours=since_hours)).strftime("%Y-%m-%dT%H:%M:%SZ") if since_hours else None
 
     if "bluesky" in sources:
         typer.echo(f"Fetching Bluesky posts for {len(config.KEYWORDS)} keywords...")
@@ -34,6 +37,9 @@ def _fetch_all_posts(sources: list[str]) -> list[SocialPost]:
             handle=config.BLUESKY_HANDLE,
             app_password=config.BLUESKY_APP_PASSWORD,
             include_link_posts=config.INCLUDE_LINK_POSTS,
+            sort=config.BLUESKY_SORT,
+            since=since,
+            skip_replies=config.SKIP_REPLIES,
         )
         typer.echo(f"  → {len(bsky)} posts fetched from Bluesky")
         posts.extend(bsky)
